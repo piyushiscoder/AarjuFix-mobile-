@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AarjuFix.Mobile.ViewModels"
+             x:Class="AarjuFix.Mobile.Pages.MorePage"
+             x:DataType="vm:MoreViewModel"
+             Title="More">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
+
+            <!-- Appearance -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="🎨  Appearance" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Choose how the app looks." Style="{StaticResource MutedLabel}" />
+                    <!-- Each choice has a plain and a highlighted button; only visibility changes, so colours
+                         always follow the theme (trigger colour setters can keep stale theme colours) -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Button Text="📱 Auto" Style="{StaticResource Chip}" IsVisible="{Binding IsNotSystemTheme}"
+                                Command="{Binding SetThemeCommand}" CommandParameter="System" />
+                        <Button Text="📱 Auto" Style="{StaticResource ChipSelected}" IsVisible="{Binding IsSystemTheme}" />
+
+                        <Button Grid.Column="1" Text="☀️ Light" Style="{StaticResource Chip}" IsVisible="{Binding IsNotLightTheme}"
+                                Command="{Binding SetThemeCommand}" CommandParameter="Light" />
+                        <Button Grid.Column="1" Text="☀️ Light" Style="{StaticResource ChipSelected}" IsVisible="{Binding IsLightTheme}" />
+
+                        <Button Grid.Column="2" Text="🌙 Dark" Style="{StaticResource Chip}" IsVisible="{Binding IsNotDarkTheme}"
+                                Command="{Binding SetThemeCommand}" CommandParameter="Dark" />
+                        <Button Grid.Column="2" Text="🌙 Dark" Style="{StaticResource ChipSelected}" IsVisible="{Binding IsDarkTheme}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Admin -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource IconTile}" WidthRequest="48" HeightRequest="48">
+                            <Label Text="🔐" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Admin panel" Style="{StaticResource SectionTitle}" />
+                            <Label Text="{Binding AdminText}" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Button Text="Open admin dashboard" Command="{Binding OpenAdminCommand}" IsVisible="{Binding IsAdminLoggedIn}" />
+                    <Button Text="Admin login" Command="{Binding OpenAdminCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsAdminLoggedIn}" Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Log out" Style="{StaticResource OutlineButton}"
+                            Command="{Binding LogoutCommand}" IsVisible="{Binding IsAdminLoggedIn}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- About -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="ℹ️  About" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding AppName}" FontSize="18" FontAttributes="Bold" />
+                        <Label Text="{Binding VersionText}" Style="{StaticResource MutedLabel}" />
+                    </VerticalStackLayout>
+
+                    <Border Style="{StaticResource IconTile}" Padding="14,12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Text="👨‍💻" FontSize="26" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                <Label Text="{Binding DeveloperText}" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{DynamicResource PrimaryDark}" />
+                                <Label Text="Designed and built this app" Style="{StaticResource MutedLabel}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="📞 Call us" Style="{StaticResource SoftButton}"
+                                Command="{Binding CallUsCommand}" IsVisible="{Binding HasPhone}" />
+                        <Button Grid.Column="1" Text="✉️ Email us" Style="{StaticResource SoftButton}"
+                                Command="{Binding EmailUsCommand}" IsVisible="{Binding HasEmail}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Made with ❤️ in India by Piyush" Style="{StaticResource MutedLabel}"
+                   HorizontalOptions="Center" Margin="0,4,0,0" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

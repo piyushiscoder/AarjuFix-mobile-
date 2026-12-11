@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AarjuFix.Mobile.ViewModels"
+             xmlns:models="clr-namespace:AarjuFix.Mobile.Models"
+             x:Class="AarjuFix.Mobile.Pages.ServiceDetailPage"
+             x:DataType="vm:ServiceDetailViewModel"
+             Title="{Binding PageName}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <CollectionView ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None">
+
+            <!-- Title, rating, badges, offer -->
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,16,16,4" Spacing="10">
+                    <Label Text="{Binding Title}" Style="{StaticResource Heading}" />
+                    <Label Text="{Binding RatingText}" TextColor="{DynamicResource Star}" FontAttributes="Bold" />
+
+                    <FlexLayout BindableLayout.ItemsSource="{Binding TrustBadges}" Wrap="Wrap">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" Style="{StaticResource MutedLabel}" Margin="0,0,12,4" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Border Style="{StaticResource Card}" BackgroundColor="{DynamicResource PrimarySoft}" Stroke="{DynamicResource PrimarySoft}"
+                            IsVisible="{Binding HasBanner}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding BannerSubtitle}" Style="{StaticResource MutedLabel}" />
+                            <Label Text="{Binding BannerTitle}" FontAttributes="Bold" FontSize="16" TextColor="{DynamicResource PrimaryDark}" />
+                            <Label Text="{Binding BannerCodeText}" IsVisible="{Binding HasBannerCode}" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasError}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{Binding Error}" Style="{StaticResource ErrorLabel}" />
+                            <Button Text="Try again" Command="{Binding LoadCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+                    <Label Text="Services for this category are coming soon in your city. Call us and we will help you."
+                           Style="{StaticResource MutedLabel}" IsVisible="{Binding IsEmpty}" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <!-- Category heading, e.g. "🚽 Toilet" -->
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:CategoryGroup">
+                    <Label Text="{Binding Title}" Style="{StaticResource SectionTitle}" Padding="16,16,16,6" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <!-- One bookable item -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ItemViewModel">
+                    <Border Style="{StaticResource Card}" Margin="16,5">
+                        <Grid ColumnDefinitions="*,96" ColumnSpacing="12">
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Tag}" IsVisible="{Binding HasTag}" Style="{StaticResource TagLabel}" />
+                                <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="15" />
+                                <Label Text="{Binding RatingText}" Style="{StaticResource MutedLabel}" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{Binding PriceText}" FontAttributes="Bold" />
+                                    <Label Text="{Binding MrpText}" IsVisible="{Binding HasDiscount}"
+                                           TextDecorations="Strikethrough" Style="{StaticResource MutedLabel}" />
+                                    <Label Text="{Binding OffText}" IsVisible="{Binding HasDiscount}"
+                                           TextColor="{DynamicResource Ok}" FontSize="13" FontAttributes="Bold" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding DescriptionText}" IsVisible="{Binding HasDescription}" Style="{StaticResource MutedLabel}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Border Style="{StaticResource IconTile}" HeightRequest="72">
+                                    <Label Text="{Binding Icon}" FontSize="34" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+
+                                <Button Text="Add" Command="{Binding AddCommand}" IsVisible="{Binding NotInCart}"
+                                        Style="{StaticResource OutlineButton}" HeightRequest="36" MinimumHeightRequest="36" Padding="0" />
+
+                                <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding InCart}">
+                                    <Button Text="−" Command="{Binding DecrementCommand}" Style="{StaticResource StepButton}" />
+                                    <Label Grid.Column="1" Text="{Binding Qty}" FontAttributes="Bold"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Button Grid.Column="2" Text="+" Command="{Binding IncrementCommand}" Style="{StaticResource StepButton}" />
+                                </Grid>
+
+                                <Label Text="{Binding OptionsText}" IsVisible="{Binding HasOptions}"
+                                       Style="{StaticResource MutedLabel}" FontSize="11" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <!-- Promise, FAQs, areas -->
+            <CollectionView.Footer>
+                <VerticalStackLayout Padding="16,16,16,24" Spacing="12">
+
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasPromise}">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding PromiseTitle}" Style="{StaticResource SectionTitle}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Promise}" Spacing="4">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Label Text="{Binding .}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasFaqs}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Frequently asked questions" Style="{StaticResource SectionTitle}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Faqs}" Spacing="12">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:Faq">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding Question}" FontAttributes="Bold" />
+                                            <Label Text="{Binding Answer}" Style="{StaticResource MutedLabel}" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasAreas}">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding AreasTitle}" Style="{StaticResource SectionTitle}" />
+                            <Label Text="{Binding AreasText}" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+            </CollectionView.Footer>
+
+        </CollectionView>
+
+        <!-- Cart bar, shown when the cart has items -->
+        <Border Grid.Row="1" IsVisible="{Binding HasCart}" BackgroundColor="{DynamicResource BarBg}"
+                StrokeThickness="0" Padding="16,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding CartSummary}" TextColor="White" FontAttributes="Bold" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="View cart" Command="{Binding OpenCartCommand}" Padding="18,0" />
+            </Grid>
+        </Border>
+
+    </Grid>
+
+</ContentPage>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AarjuFix.Mobile.ViewModels"
+             xmlns:models="clr-namespace:AarjuFix.Mobile.Models"
+             x:Class="AarjuFix.Mobile.Pages.SearchPage"
+             x:DataType="vm:SearchViewModel"
+             Title="Search">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <Border Style="{StaticResource FieldBox}" Margin="16,12,16,4" Padding="4,0">
+            <SearchBar x:Name="SearchBox"
+                       Text="{Binding Query}"
+                       SearchCommand="{Binding SearchCommand}"
+                       Placeholder="Search 'tap repair', 'leak', 'AC'..."
+                       PlaceholderColor="{DynamicResource Muted}"
+                       TextColor="{DynamicResource TextMain}"
+                       CancelButtonColor="{DynamicResource Primary}" />
+        </Border>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None">
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,8,16,0" Spacing="10">
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                    <Label Text="{Binding Message}" IsVisible="{Binding HasMessage}" Style="{StaticResource MutedLabel}" />
+
+                    <!-- Matching services (whole pages) -->
+                    <Label Text="Services" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasServices}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Services}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:ServiceSummary">
+                                <Border Style="{StaticResource Card}" Padding="12">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnServiceTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Label Text="{Binding Icon}" FontSize="26" VerticalOptions="Center" />
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                            <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                            <Label Text="{Binding RatingText}" Style="{StaticResource MutedLabel}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="2" Text="›" FontSize="24" TextColor="{DynamicResource Muted}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Label Text="Items" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasItems}" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <!-- Matching individual items -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:SearchItemViewModel">
+                    <Border Style="{StaticResource Card}" Margin="16,4" Padding="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="2">
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                </VerticalStackLayout.GestureRecognizers>
+                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding Subtitle}" Style="{StaticResource MutedLabel}" FontSize="12" />
+                                <HorizontalStackLayout Spacing="10">
+                                    <Label Text="{Binding PriceText}" FontAttributes="Bold" />
+                                    <Label Text="{Binding RatingText}" Style="{StaticResource MutedLabel}" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="{Binding AddText}" Command="{Binding AddCommand}"
+                                    Style="{StaticResource OutlineButton}" VerticalOptions="Center"
+                                    HeightRequest="36" MinimumHeightRequest="36" Padding="14,0" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="16" Color="Transparent" />
+            </CollectionView.Footer>
+
+        </CollectionView>
+    </Grid>
+
+</ContentPage>

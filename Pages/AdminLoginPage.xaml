@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AarjuFix.Mobile.ViewModels"
+             x:Class="AarjuFix.Mobile.Pages.AdminLoginPage"
+             x:DataType="vm:AdminLoginViewModel"
+             Title="Admin login">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,28,20,28" Spacing="18">
+
+            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                <Border Style="{StaticResource IconTile}" WidthRequest="76" HeightRequest="76"
+                        StrokeShape="RoundRectangle 38" HorizontalOptions="Center">
+                    <Label Text="🔐" FontSize="34" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="Welcome back" Style="{StaticResource Heading}" HorizontalOptions="Center" Margin="0,6,0,0" />
+                <Label Text="Log in with your website admin account" Style="{StaticResource MutedLabel}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource RaisedCard}" Padding="16">
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Username" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBox}">
+                        <Entry Text="{Binding Username}" Placeholder="e.g. admin"
+                               Keyboard="Plain" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                               ReturnType="Next" />
+                    </Border>
+
+                    <Label Text="Password" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBox}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Entry Text="{Binding Password}" Placeholder="Your password"
+                                   IsPassword="{Binding IsPasswordHidden}" ReturnType="Go"
+                                   ReturnCommand="{Binding LoginCommand}" />
+                            <Button Grid.Column="1" Text="{Binding ShowPasswordText}" Command="{Binding TogglePasswordCommand}"
+                                    BackgroundColor="Transparent" TextColor="{DynamicResource Primary}"
+                                    FontSize="13" Padding="8,0" MinimumHeightRequest="36" />
+                        </Grid>
+                    </Border>
+
+                    <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorLabel}" />
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+                    <!-- The command disables the button by itself while the login is running -->
+                    <Button Text="Log in" Command="{Binding LoginCommand}" Margin="0,4,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Only the owner and staff can log in. Customers do not need an account."
+                   Style="{StaticResource MutedLabel}" HorizontalTextAlignment="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

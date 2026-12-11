@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AarjuFix.Mobile.ViewModels"
+             x:Class="AarjuFix.Mobile.Pages.FeedbackPage"
+             x:DataType="vm:FeedbackViewModel"
+             Title="Feedback">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Share your feedback" Style="{StaticResource Heading}" />
+                <Label Text="Tell us how we are doing. Your feedback helps us serve you better." Style="{StaticResource MutedLabel}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+
+                    <Label Text="Your rating *" Style="{StaticResource FieldLabel}" />
+                    <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Stars}" Spacing="6">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StarViewModel">
+                                <Label Text="★" FontSize="38" TextColor="{DynamicResource Line}"
+                                       SemanticProperties.Description="{Binding Value, StringFormat='{0} star'}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding TapCommand}" />
+                                    </Label.GestureRecognizers>
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsOn}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource Star}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding RatingText}" Style="{StaticResource MutedLabel}" />
+
+                    <Label Text="Name *" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBox}">
+                        <Entry Text="{Binding Name}" Placeholder="Your name" MaxLength="100" />
+                    </Border>
+
+                    <Label Text="Email (optional)" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBox}">
+                        <Entry Text="{Binding Email}" Placeholder="you@example.com" Keyboard="Email" MaxLength="150" />
+                    </Border>
+
+                    <Label Text="Message *" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBox}">
+                        <Editor Text="{Binding Message}" Placeholder="What went well? What can we improve?"
+                                AutoSize="TextChanges" MinimumHeightRequest="90" MaxLength="1000" />
+                    </Border>
+
+                    <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorLabel}" />
+                    <Label Text="{Binding Success}" IsVisible="{Binding HasSuccess}" TextColor="{DynamicResource Ok}" FontAttributes="Bold" />
+
+                    <Button Text="Submit feedback" Command="{Binding SubmitCommand}" Margin="0,6,0,0" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

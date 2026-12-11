@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<!-- Light theme colours (same as the website, AARJU/wwwroot/css/site.css).
+     Pages use them as {DynamicResource ...}; Services/ThemeService.cs swaps in the dark values at runtime. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Color x:Key="Primary">#F04E5E</Color>
+    <Color x:Key="PrimaryDark">#D63A4A</Color>
+    <Color x:Key="PrimarySoft">#FDECEE</Color>
+    <Color x:Key="PageBg">#F5F6F8</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="SurfaceAlt">#F0F1F4</Color>
+    <Color x:Key="TextMain">#1D1D1F</Color>
+    <Color x:Key="Muted">#6B6F76</Color>
+    <Color x:Key="Line">#EBEDF0</Color>
+    <Color x:Key="Star">#F5A623</Color>
+    <Color x:Key="Ok">#1A9C5A</Color>
+    <Color x:Key="Danger">#C62828</Color>
+    <Color x:Key="BarBg">#1D1D1F</Color>
+    <Color x:Key="HeroStart">#F04E5E</Color>
+    <Color x:Key="HeroEnd">#FF8A5B</Color>
+    <Color x:Key="TabBarBg">#FFFFFF</Color>
+
+</ResourceDictionary>

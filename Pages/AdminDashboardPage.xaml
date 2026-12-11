@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AarjuFix.Mobile.ViewModels"
+             x:Class="AarjuFix.Mobile.Pages.AdminDashboardPage"
+             x:DataType="vm:AdminDashboardViewModel"
+             Title="Dashboard">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Log out" Command="{Binding LogoutCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,16,16,28" Spacing="14">
+
+                <!-- Greeting -->
+                <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="18,16">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="{DynamicResource HeroStart}" Offset="0" />
+                            <GradientStop Color="{DynamicResource HeroEnd}" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding Greeting}" TextColor="White" FontSize="15" FontAttributes="Bold" />
+                        <Label Text="Here is how AarjuFix is doing" TextColor="White" Opacity="0.9" FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <ActivityIndicator IsRunning="{Binding ShowSpinner}" IsVisible="{Binding ShowSpinner}" />
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasError}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding Error}" Style="{StaticResource ErrorLabel}" />
+                        <Button Text="Try again" Command="{Binding RefreshCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Numbers -->
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12"
+                      IsVisible="{Binding IsLoaded}">
+
+                    <Border Style="{StaticResource RaisedCard}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenBookingsCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="📋" FontSize="22" />
+                            <Label Text="{Binding TotalBookings}" Style="{StaticResource StatNumber}" />
+                            <Label Text="Total bookings" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource RaisedCard}" BackgroundColor="{DynamicResource PrimarySoft}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenBookingsCommand}" CommandParameter="New" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="🆕" FontSize="22" />
+                            <Label Text="{Binding NewBookings}" Style="{StaticResource StatNumber}" TextColor="{DynamicResource PrimaryDark}" />
+                            <Label Text="New requests" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Style="{StaticResource RaisedCard}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenFeedbackCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="💬" FontSize="22" />
+                            <Label Text="{Binding TotalFeedback}" Style="{StaticResource StatNumber}" />
+                            <Label Text="Feedback" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource RaisedCard}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenFeedbackCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="⭐" FontSize="22" />
+                            <Label Text="{Binding AvgRatingText}" Style="{StaticResource StatNumber}" TextColor="{DynamicResource Star}" />
+                            <Label Text="Average rating" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource RaisedCard}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="🛠️" FontSize="22" />
+                            <Label Text="{Binding ServiceCount}" Style="{StaticResource StatNumber}" />
+                            <Label Text="Services listed" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource RaisedCard}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="🏙️" FontSize="22" />
+                            <Label Text="{Binding CityCount}" Style="{StaticResource StatNumber}" />
+                            <Label Text="Active cities" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Latest bookings -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0" IsVisible="{Binding IsLoaded}">
+                    <Label Text="Latest bookings" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="See all ›" Command="{Binding OpenBookingsCommand}"
+                            BackgroundColor="Transparent" TextColor="{DynamicResource Primary}" Padding="4,0" />
+                </Grid>
+
+                <Label Text="No bookings yet." Style="{StaticResource MutedLabel}" IsVisible="{Binding ShowNoRecent}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Recent}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BookingCardViewModel">
+                            <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ChangeStatusCommand}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="15" />
+                                        <Label Text="{Binding Service}" Style="{StaticResource MutedLabel}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding DateText}" Style="{StaticResource MutedLabel}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" BackgroundColor="{Binding StatusColor}" StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 10" Padding="10,4" VerticalOptions="Start">
+                                        <Label Text="{Binding Status}" TextColor="White" FontSize="12" FontAttributes="Bold" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0" IsVisible="{Binding IsLoaded}">
+                    <Button Text="📋 All bookings" Command="{Binding OpenBookingsCommand}" />
+                    <Button Grid.Column="1" Text="💬 Feedback" Style="{StaticResource SoftButton}" Command="{Binding OpenFeedbackCommand}" />
+                </Grid>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+
+</ContentPage>

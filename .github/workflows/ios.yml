@@ -1,0 +1,56 @@
+# Builds an unsigned iPhone app (.ipa) on GitHub's Mac machines.
+# Run it from the Actions tab ("iOS build" > "Run workflow"), then download the "AarjuFix-ios" artifact.
+# Sideloadly on Windows signs it with your Apple ID and installs it on the iPhone over USB
+# (free Apple ID: the app runs for 7 days, then install again).
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: Server address baked into the app (https only on iPhone)
+        required: true
+        default: https://weekend-periods-initially-javascript.trycloudflare.com/
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Use the newest Xcode on the machine
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install the .NET iOS / MAUI workload
+        run: dotnet workload install maui-ios
+
+      - name: Build the app (unsigned)
+        run: >
+          dotnet build AarjuFix.Mobile.csproj
+          -f net10.0-ios -c Release -r ios-arm64
+          -p:EnableCodeSigning=false
+          -p:ApiBaseUrl=${{ inputs.api_url }}
+
+      - name: Pack the .app into an .ipa
+        run: |
+          APP=$(find bin/Release/net10.0-ios/ios-arm64 -maxdepth 1 -name "*.app" -type d | head -1)
+          echo "Found $APP"
+          test -n "$APP"
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          cd ipa && zip -qr ../AarjuFix.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AarjuFix-ios
+          path: AarjuFix.ipa
+          retention-days: 14
