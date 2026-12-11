@@ -25,10 +25,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Show the tools on the machine
+      # .NET for iOS 26.0 asks for Xcode 26.0: use it when the machine has it
+      - name: Pick Xcode 26.0 if available
         run: |
-          xcodebuild -version
           ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_26.0*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
+          xcodebuild -version
           dotnet --version
 
       - name: Install the .NET iOS / MAUI workload
@@ -42,6 +45,7 @@ jobs:
             -f net10.0-ios -c Release -r ios-arm64 \
             -p:TargetFrameworks=net10.0-ios \
             -p:EnableCodeSigning=false \
+            -p:ValidateXcodeVersion=false \
             "-p:ApiBaseUrl=${{ inputs.api_url || 'https://weekend-periods-initially-javascript.trycloudflare.com/' }}" \
             2>&1 | tee build.log || {
               grep -E "error|Error" build.log | sort -u | head -10 | while IFS= read -r line; do echo "::error::$line"; done
@@ -50,7 +54,7 @@ jobs:
 
       - name: Pack the .app into an .ipa
         run: |
-          APP=$(find bin/Release/net10.0-ios/ios-arm64 -maxdepth 1 -name "*.app" -type d | head -1)
+          APP=$(find bin/Release -name "*.app" -type d -prune | head -1)
           echo "Found $APP"
           test -n "$APP"
           mkdir -p ipa/Payload
